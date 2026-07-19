@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF RAG Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px auto; max-width: 760px; line-height: 1.5; }
+    input, button { font: inherit; padding: 8px; margin: 6px 0; }
+    input[type="text"] { box-sizing: border-box; width: 100%; }
+    #result { background: #f4f4f4; border-radius: 6px; padding: 16px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Ask your PDF</h1>
+  <p>1. Upload one PDF. 2. Ask a question about it.</p>
+
+  <h2>Upload PDF</h2>
+  <form id="uploadForm">
+    <input id="pdf" type="file" accept="application/pdf" required>
+    <button>Upload and index</button>
+  </form>
+  <p id="uploadStatus"></p>
+
+  <h2>Ask a question</h2>
+  <form id="questionForm">
+    <input id="question" type="text" placeholder="What is this PDF about?" required>
+    <button>Ask</button>
+  </form>
+  <h2>Answer</h2>
+  <div id="result">No question asked yet.</div>
+
+  <script>
+    const uploadStatus = document.querySelector('#uploadStatus');
+    const result = document.querySelector('#result');
+
+    document.querySelector('#uploadForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = document.querySelector('#pdf').files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+      uploadStatus.textContent = 'Indexing PDF. This may take a moment...';
+      const response = await fetch('/api/documents', { method: 'POST', body: formData });
+      const data = await response.json();
+      uploadStatus.textContent = response.ok
+        ? `Done. Stored ${data.chunksStored} chunks in Firestore.`
+        : `Error: ${data.error}`;
+    });
+
+    document.querySelector('#questionForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      result.textContent = 'Finding PDF sections and generating answer...';
+      const question = document.querySelector('#question').value;
+      const response = await fetch('/api/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question })
+      });
+      const data = await response.json();
+      result.textContent = response.ok ? data.answer : `Error: ${data.error}`;
+    });
+  </script>
+</body>
+</html>

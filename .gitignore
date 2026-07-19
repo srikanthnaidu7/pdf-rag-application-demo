@@ -1,0 +1,5 @@
+target/
+.idea/
+*.iml
+firebase-service-account.json
+.env

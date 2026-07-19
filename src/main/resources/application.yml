@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: pdf-rag-firestore
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+app:
+  firebase:
+    # Put the downloaded Firebase service-account JSON beside pom.xml.
+    service-account: ${FIREBASE_SERVICE_ACCOUNT:file:./firebase-service-account.json}
+  ollama:
+    # Ollama runs locally, so no API key or OpenAI credit is needed.
+    base-url: http://localhost:11434
+    # all-minilm produces embeddings with 384 dimensions.
+    embedding-model: all-minilm
+    chat-model: qwen3.5-64k:latest
